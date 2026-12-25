@@ -7,9 +7,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from pymodbus.client import ModbusTcpClient
 
-_LOGGER = logging.getLogger(__name__)
+from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
 
-SCAN_INTERVAL = timedelta(seconds=30)
+_LOGGER = logging.getLogger(__name__)
 
 PHASE_OFFSETS = [0, 100, 200, 300]
 REGISTERS_PER_PHASE = 16
@@ -25,11 +25,12 @@ class EmonioCoordinator(DataUpdateCoordinator[dict[int, float]]):
     """Coordinator to manage fetching Emonio Modbus data."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         super().__init__(
             hass,
             _LOGGER,
             name="Emonio Modbus",
-            update_interval=SCAN_INTERVAL,
+            update_interval=timedelta(seconds=interval),
         )
         self._host = entry.data["host"]
         self._port = entry.data.get("port", 502)

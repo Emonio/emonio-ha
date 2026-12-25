@@ -16,5 +16,18 @@
     "abort": {
       "already_configured": "This Emonio device is already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant reads the Emonio via Modbus (5-300 s, default 30)."
+        }
+      }
+    }
   }
 }

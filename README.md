@@ -30,6 +30,7 @@ Custom [Home Assistant](https://www.home-assistant.io/) integration for the [Emo
 2. Search for "Emonio P3".
 3. Enter the IP address of your Emonio device and the Modbus port (default: 502).
 4. The integration will test the connection and set up all sensors automatically.
+5. Optional: under **Configure** on the integration entry, set the polling interval (5-300 s, default 30).
 
 ## Usage
 
@@ -50,6 +51,6 @@ automation:
 
 ## Requirements
 
-- Home Assistant 2024.1 or later
+- Home Assistant 2024.11 or later
 - Emonio P3 device with Modbus TCP enabled
 - Network connectivity between Home Assistant and Emonio device
