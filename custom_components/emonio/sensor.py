@@ -25,15 +25,17 @@ from .helpers import get_mac_address
 _LOGGER = logging.getLogger(__name__)
 
 # (name_suffix, uid_suffix, register_offset, unit, device_class, state_class)
+# uid_suffix is part of the unique_id and must stay stable (hence "apparent_power_reactive").
+# The power factor register holds the ratio 0..1, so it has no unit.
 SENSOR_TYPES = [
     ("Voltage", "voltage", 0, UnitOfElectricPotential.VOLT, SensorDeviceClass.VOLTAGE, SensorStateClass.MEASUREMENT),
     ("Current", "current", 2, UnitOfElectricCurrent.AMPERE, SensorDeviceClass.CURRENT, SensorStateClass.MEASUREMENT),
     ("Power", "power", 4, UnitOfPower.WATT, SensorDeviceClass.POWER, SensorStateClass.MEASUREMENT),
-    ("Apparent Power Reactive", "apparent_power_reactive", 6, UnitOfReactivePower.VOLT_AMPERE_REACTIVE, SensorDeviceClass.REACTIVE_POWER, SensorStateClass.MEASUREMENT),
+    ("Reactive Power", "apparent_power_reactive", 6, UnitOfReactivePower.VOLT_AMPERE_REACTIVE, SensorDeviceClass.REACTIVE_POWER, SensorStateClass.MEASUREMENT),
     ("Apparent Power", "apparent_power", 8, UnitOfApparentPower.VOLT_AMPERE, SensorDeviceClass.APPARENT_POWER, SensorStateClass.MEASUREMENT),
     ("Frequency", "frequency", 10, UnitOfFrequency.HERTZ, SensorDeviceClass.FREQUENCY, SensorStateClass.MEASUREMENT),
     ("Energy", "energy", 12, UnitOfEnergy.KILO_WATT_HOUR, SensorDeviceClass.ENERGY, SensorStateClass.TOTAL),
-    ("Power Factor", "power_factor", 14, "%", SensorDeviceClass.POWER_FACTOR, SensorStateClass.MEASUREMENT),
+    ("Power Factor", "power_factor", 14, None, SensorDeviceClass.POWER_FACTOR, SensorStateClass.MEASUREMENT),
 ]
 
 PHASES = [
@@ -70,7 +72,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
             sensors.append(
                 EmonioModbusSensor(
                     coordinator=coordinator,
-                    name=f"Emonio {mac_suffix} {phase_name} {sensor_name}",
+                    name=f"{phase_name} {sensor_name}",
                     unit_of_measurement=unit,
                     address=phase_offset + addr_offset,
                     device_class=device_class,
@@ -86,11 +88,13 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
 class EmonioModbusSensor(CoordinatorEntity[EmonioCoordinator], SensorEntity):
     """Representation of an Emonio Modbus sensor."""
 
+    _attr_has_entity_name = True
+
     def __init__(
         self,
         coordinator: EmonioCoordinator,
         name: str,
-        unit_of_measurement: str,
+        unit_of_measurement: str | None,
         address: int,
         device_class: SensorDeviceClass,
         state_class: SensorStateClass,

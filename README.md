@@ -40,7 +40,7 @@ automation:
   - alias: Alert on high power consumption
     trigger:
       platform: numeric_state
-      entity_id: sensor.emonio_xxxxxx_total_power
+      entity_id: sensor.emonio_p3_xxxxxx_total_power
       above: 5000
     action:
       service: notify.notify
